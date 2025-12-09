@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparateur ETF Monde vs Livret A</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS Intégré pour le responsive et le style */
+        body { font-family: 'Source Sans Pro', sans-serif; background-color: #f7f7f7; padding: 10px; }
+        .simulateur-container { max-width:650px; margin:20px auto; padding:20px; background:#fff; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+        .simulateur-container h2 { text-align:center; margin-bottom:20px; color: #007BFF; }
+        .simulateur-container input[type="number"] { width:100%; padding:8px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd; box-sizing: border-box; }
+        .simulateur-container button { width:100%; padding:12px; background:#007BFF; color:#fff; border:none; border-radius:8px; font-size:16px; cursor:pointer; transition: background-color 0.3s; }
+        .simulateur-container button:hover { background-color: #0056b3; }
+        #resultatETFvsLivret { margin-top:20px; font-weight:bold; text-align:center; line-height: 1.6; }
+        #graphiqueETFvsLivret { margin-top:25px; max-height:400px; }
+    </style>
+</head>
+<body>
+
+<div class="simulateur-container">
+    <h2 style="text-align:center;margin-bottom:20px;">💶 Comparateur ETF Monde vs Livret A</h2>
+    
+    <label for="capitalETF">Capital initial (€) :</label>
+    <input id="capitalETF" type="number" value="10000">
+    
+    <label for="versementETF">Versement mensuel (€) :</label>
+    <input id="versementETF" type="number" value="200">
+    
+    <label for="dureeETF">Durée en années :</label>
+    <input id="dureeETF" type="number" value="20">
+    
+    <label for="tauxETF">Taux de rendement annuel ETF Monde (%) :</label>
+    <input id="tauxETF" type="number" value="7" step="0.1">
+    
+    <label for="tauxLivret">Taux du Livret A (%) :</label>
+    <input id="tauxLivret" type="number" value="1.7" step="0.1">
+    
+    <button onclick="simulerETFvsLivret()">Comparer</button>
+    
+    <div id="resultatETFvsLivret"></div>
+    
+    <canvas id="graphiqueETFvsLivret"></canvas>
+</div>
+
+<script>
+function simulerETFvsLivret() {
+    let capital = parseFloat(document.getElementById("capitalETF").value);
+    let versement = parseFloat(document.getElementById("versementETF").value);
+    let duree = parseInt(document.getElementById("dureeETF").value);
+    let tauxETF = parseFloat(document.getElementById("tauxETF").value) / 100;
+    let tauxLivret = parseFloat(document.getElementById("tauxLivret").value) / 100;
+
+    let labels = [];
+    let dataETF = [];
+    let dataLivret = [];
+
+    let montantETF = capital;
+    let montantLivret = capital;
+
+    // Simulation mois par mois
+    for (let an = 1; an <= duree; an++) {
+        for (let mois = 1; mois <= 12; mois++) {
+            // Le calcul est fait sur une base mensuelle pour les versements
+            montantETF = montantETF * (1 + tauxETF/12) + versement;
+            montantLivret = montantLivret * (1 + tauxLivret/12) + versement;
+        }
+        labels.push("Année " + an);
+        dataETF.push(montantETF.toFixed(2));
+        dataLivret.push(montantLivret.toFixed(2));
+    }
+
+    document.getElementById("resultatETFvsLivret").innerHTML = 
+        "Après <b>" + duree + " ans</b> :<br> 📈 Capital **ETF** = **" + montantETF.toLocaleString("fr-FR", { minimumFractionDigits: 2 }) + " €**<br> 🏦 Capital **Livret A** = **" + montantLivret.toLocaleString("fr-FR", { minimumFractionDigits: 2 }) + " €**";
+
+    if (window.chartSimuETFvsLivret) window.chartSimuETFvsLivret.destroy();
+    let ctx = document.getElementById("graphiqueETFvsLivret").getContext("2d");
+    window.chartSimuETFvsLivret = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'ETF',
+                    data: dataETF,
+                    borderColor: '#007BFF',
+                    backgroundColor: 'rgba(0,123,255,0.2)',
+                    fill: true,
+                    tension: 0.2
+                },
+                {
+                    label: 'Livret A',
+                    data: dataLivret,
+                    borderColor: '#FF5733',
+                    backgroundColor: 'rgba(255,87,51,0.2)',
+                    fill: true,
+                    tension: 0.2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
+// Exécuter au chargement pour afficher le graphique initial
+window.onload = simulerETFvsLivret;
+</script>
+</body>
+</html>
